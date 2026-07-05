@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#DFF2FF" />
+<title>달콤 학교준비 버디</title>
+<meta name="description" content="발달장애 아동을 위한 학교준비 시각 스케줄 - 한 번에 하나씩, 칭찬과 함께" />
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet" />
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { min-height: 100%; }
+  body {
+    font-family: 'Jua', system-ui, sans-serif;
+    transition: background 0.4s;
+  }
+  body.morning { background: linear-gradient(180deg, #DFF2FF 0%, #FFF6DC 100%); color: #2B3A4A; }
+  body.evening { background: linear-gradient(180deg, #2E3561 0%, #4A4E8C 100%); color: #FFF7E6; }
+  button { font-family: inherit; border: none; cursor: pointer; color: inherit; }
+  input, select { font-family: inherit; border: none; outline: none; color: inherit; }
+  .wrap { max-width: 430px; margin: 0 auto; padding: 0 16px 44px; min-height: 100vh; }
+
+  /* 상단 바 */
+  .topbar { display: flex; justify-content: space-between; align-items: center; padding-top: 20px; }
+  .pill { font-size: 17px; padding: 9px 16px; border-radius: 999px; background: rgba(255,255,255,0.35); }
+  .pill.on-m { background: #FF9E2C; color: #fff; }
+  .pill.on-e { background: #F5D989; color: #2E3561; }
+  .pill.small { font-size: 14px; }
+
+  h1 { font-size: 24px; text-align: center; margin-top: 12px; font-weight: 400; }
+
+  /* 징검다리 */
+  .stones { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; margin-top: 16px; }
+  .stone { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; transition: all 0.3s; }
+  .stone-link { width: 8px; height: 4px; border-radius: 2px; opacity: 0.5; }
+  .goal { font-size: 30px; margin-left: 4px; }
+  .count { text-align: center; opacity: 0.8; margin-top: 8px; font-size: 16px; }
+
+  /* 카드 */
+  .card { border-radius: 26px; margin-top: 18px; padding: 24px; box-shadow: 0 8px 24px rgba(30,30,60,0.12); }
+  body.morning .card { background: #fff; }
+  body.evening .card { background: #3B4173; }
+  .card.center { text-align: center; padding-top: 32px; }
+  .now-label { font-size: 18px; opacity: 0.65; }
+  .now-emoji { font-size: 88px; margin: 14px 0; }
+  .now-title { font-size: 38px; font-weight: 400; }
+
+  .btn-listen { margin-top: 16px; font-size: 18px; padding: 9px 20px; border-radius: 999px; }
+  body.morning .btn-listen { background: #FFE3B8; }
+  body.evening .btn-listen { background: #5A5F9E; }
+
+  .btn-done { display: block; width: 100%; margin-top: 24px; font-size: 28px; padding: 24px; border-radius: 26px; box-shadow: 0 4px 12px rgba(30,30,60,0.18); transition: transform 0.1s; }
+  .btn-done:active { transform: scale(0.96); }
+  body.morning .btn-done { background: #FF9E2C; color: #fff; }
+  body.evening .btn-done { background: #F5D989; color: #2E3561; }
+
+  .btn-skip { margin-top: 16px; font-size: 15px; background: none; text-decoration: underline; opacity: 0.55; }
+
+  /* 편집/설정 공통 */
+  .card h3 { font-size: 20px; font-weight: 400; margin-bottom: 8px; }
+  .hint { font-size: 13px; opacity: 0.55; margin-bottom: 12px; line-height: 1.5; }
+  .row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; border-radius: 16px; padding: 8px; background: rgba(128,128,128,0.08); }
+  .row .emoji-btn { font-size: 22px; width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0; }
+  body.morning .row .emoji-btn { background: #FFE3B8; }
+  body.evening .row .emoji-btn { background: #5A5F9E; }
+  .row input { flex: 1; min-width: 0; font-size: 17px; padding: 8px 10px; border-radius: 10px; background: transparent; }
+  .mini { width: 36px; height: 36px; border-radius: 10px; font-size: 13px; background: rgba(128,128,128,0.15); flex-shrink: 0; }
+  .mini.del { background: rgba(220,80,80,0.15); }
+
+  .emoji-grid { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+  .emoji-grid button { font-size: 20px; width: 36px; height: 36px; border-radius: 10px; background: rgba(128,128,128,0.12); }
+  .emoji-grid button.sel { background: #FF9E2C; }
+  body.evening .emoji-grid button.sel { background: #F5D989; }
+
+  .addrow { display: flex; gap: 8px; }
+  .addrow input { flex: 1; min-width: 0; font-size: 17px; padding: 10px 12px; border-radius: 12px; background: rgba(128,128,128,0.1); }
+  .btn-accent { font-size: 17px; padding: 10px 18px; border-radius: 12px; }
+  body.morning .btn-accent { background: #FF9E2C; color: #fff; }
+  body.evening .btn-accent { background: #F5D989; color: #2E3561; }
+  .btn-gray { font-size: 17px; padding: 12px 18px; border-radius: 14px; background: rgba(128,128,128,0.15); }
+  .btn-red { font-size: 17px; padding: 12px 18px; border-radius: 14px; background: rgba(220,80,80,0.15); }
+
+  /* 별 기록 */
+  .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+  .week .day { border-radius: 12px; padding: 8px 0; }
+  .week .day.today-m { background: #FFE3B8; }
+  .week .day.today-e { background: #5A5F9E; }
+  .week .d-name { font-size: 12px; opacity: 0.6; }
+  .week .d-star { font-size: 15px; line-height: 20px; margin-top: 3px; }
+
+  /* 잠금 */
+  .gate input { font-size: 30px; text-align: center; width: 130px; padding: 8px; border-radius: 16px; margin-top: 16px; }
+  body.morning .gate input { background: #FFE3B8; }
+  body.evening .gate input { background: #5A5F9E; }
+  .gate-btns { display: flex; gap: 10px; justify-content: center; margin-top: 20px; }
+  .gate-q { font-size: 36px; margin-top: 16px; }
+
+  select { width: 100%; font-size: 17px; padding: 12px; border-radius: 12px; background: rgba(128,128,128,0.1); margin-bottom: 12px; }
+  body.evening select { background: #5A5F9E; }
+  select option { color: #2B3A4A; }
+  .slider-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 15px; }
+  .slider-row span { opacity: 0.7; }
+  .slider-row input { flex: 1; }
+  .btn-pair { display: flex; gap: 8px; }
+  .btn-pair button { flex: 1; padding: 12px; border-radius: 14px; font-size: 17px; }
+
+  /* 칭찬 토스트 & 축하 */
+  .toast { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 40; }
+  .toast div { font-size: 28px; padding: 20px 32px; border-radius: 26px; box-shadow: 0 10px 30px rgba(0,0,0,0.25); }
+  body.morning .toast div { background: #FF9E2C; color: #fff; }
+  body.evening .toast div { background: #F5D989; color: #2E3561; }
+
+  .overlay { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(30,25,60,0.75); }
+  .overlay .box { background: #FFFDF5; color: #2B3A4A; border-radius: 26px; width: 100%; max-width: 360px; text-align: center; padding: 40px 24px; box-shadow: 0 20px 60px rgba(0,0,0,0.35); }
+  .overlay .big-star { font-size: 96px; }
+  .overlay h2 { font-size: 36px; font-weight: 400; margin-top: 14px; }
+  .overlay p { font-size: 22px; margin-top: 10px; }
+  .overlay .fun { font-size: 34px; margin-top: 14px; }
+  .overlay button { margin-top: 28px; width: 100%; font-size: 24px; padding: 20px; border-radius: 26px; background: #FF9E2C; color: #fff; }
+
+  @keyframes pop { 0% { transform: scale(0.4); opacity: 0; } 70% { transform: scale(1.12); } 100% { transform: scale(1); opacity: 1; } }
+  @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+  @keyframes twinkle { 0%,100% { transform: scale(1) rotate(-6deg); } 50% { transform: scale(1.25) rotate(6deg); } }
+  @keyframes rise { 0% { transform: translateY(30px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
+  .anim-pop { animation: pop 0.45s ease-out; }
+  .anim-float { animation: floaty 2.6s ease-in-out infinite; }
+  .anim-twinkle { animation: twinkle 1.2s ease-in-out infinite; }
+  .anim-rise { animation: rise 0.4s ease-out; }
+  @media (prefers-reduced-motion: reduce) {
+    .anim-pop, .anim-float, .anim-twinkle, .anim-rise { animation: none; }
+  }
+</style>
+</head>
+<body class="morning">
+<div class="wrap" id="app"></div>
+
+<script>
+// ─────────────────────────────────────────────
+// 달콤 학교준비 버디 (배포용 단일 파일)
+// 데이터는 각 사용자의 브라우저(localStorage)에만 저장됩니다.
+// ─────────────────────────────────────────────
+
+const KEY = 'dalcom-school-prep-v1';
+const EMOJIS = ['🌞','🚽','🧼','👕','🍚','🪥','🎒','👟','📒','🛁','🌙','🧦','🧴','💊','🥛','📚','✏️','🧸','⏰','🚌','🖐️','🩹'];
+const PRAISES = ['참 잘했어요!','정말 멋져요!','최고예요!','스스로 해냈어요!','너무 잘하고 있어요!'];
+const PREFERRED_VOICES = ['SunHi','InJoon','Google 한국어','Yuna','유나','Heami','Sora'];
+
+const todayStr = () => {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+};
+
+const DEFAULTS = {
+  morning: [
+    { id:'m1', emoji:'🌞', label:'일어나기' },
+    { id:'m2', emoji:'🚽', label:'화장실 가기' },
+    { id:'m3', emoji:'🧼', label:'세수하기' },
+    { id:'m4', emoji:'👕', label:'옷 입기' },
+    { id:'m5', emoji:'🍚', label:'아침 먹기' },
+    { id:'m6', emoji:'🪥', label:'이 닦기' },
+    { id:'m7', emoji:'🎒', label:'가방 메기' },
+    { id:'m8', emoji:'👟', label:'신발 신기' },
+  ],
+  evening: [
+    { id:'e1', emoji:'📒', label:'알림장 확인하기' },
+    { id:'e2', emoji:'🎒', label:'가방 싸기' },
+    { id:'e3', emoji:'👕', label:'내일 옷 준비하기' },
+    { id:'e4', emoji:'🛁', label:'깨끗이 씻기' },
+    { id:'e5', emoji:'🪥', label:'이 닦기' },
+    { id:'e6', emoji:'🌙', label:'일찍 자기' },
+  ],
+};
+
+// ── 상태
+let S = {
+  routines: JSON.parse(JSON.stringify(DEFAULTS)),
+  progress: { date: todayStr(), morning: [], evening: [], skipMorning: [], skipEvening: [] },
+  stars: {},
+  settings: { voiceName: '', voiceRate: 1.0, ttsOn: true },
+};
+let type = new Date().getHours() < 14 ? 'morning' : 'evening';
+let mode = 'child'; // child | gate | parent
+let gate = { a: 3, b: 4 };
+let newEmoji = '📚';
+let koVoices = [];
+
+// ── 저장 / 불러오기
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify({ routines: S.routines, progress: S.progress, stars: S.stars, settings: S.settings })); } catch(e){}
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    if (d.routines) S.routines = d.routines;
+    if (d.stars) S.stars = d.stars;
+    if (d.settings) S.settings = Object.assign(S.settings, d.settings);
+    if (d.progress && d.progress.date === todayStr()) {
+      S.progress = Object.assign({ skipMorning: [], skipEvening: [] }, d.progress);
+    }
+  } catch(e){}
+}
+
+// ── 날짜 바뀌면 자동 리셋
+setInterval(() => {
+  if (S.progress.date !== todayStr()) {
+    S.progress = { date: todayStr(), morning: [], evening: [], skipMorning: [], skipEvening: [] };
+    save(); render();
+  }
+}, 30000);
+
+// ── 음성
+function loadVoices() {
+  if (!('speechSynthesis' in window)) return;
+  koVoices = speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith('ko'));
+  if (mode === 'parent') render();
+}
+if ('speechSynthesis' in window) {
+  loadVoices();
+  speechSynthesis.onvoiceschanged = loadVoices;
+}
+function pickVoice() {
+  if (S.settings.voiceName) {
+    const v = koVoices.find(v => v.name === S.settings.voiceName);
+    if (v) return v;
+  }
+  for (const name of PREFERRED_VOICES) {
+    const v = koVoices.find(v => v.name.includes(name));
+    if (v) return v;
+  }
+  return koVoices[0] || null;
+}
+function speak(text) {
+  if (!S.settings.ttsOn) return;
+  try {
+    if (!('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ko-KR';
+    u.rate = S.settings.voiceRate;
+    u.pitch = 1.0;
+    const v = pickVoice();
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  } catch(e){}
+}
+
+// ── 헬퍼
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const skipKey = () => type === 'morning' ? 'skipMorning' : 'skipEvening';
+function getQueue() {
+  const steps = S.routines[type];
+  const done = S.progress[type] || [];
+  const skips = S.progress[skipKey()] || [];
+  const notDone = steps.filter(s => !done.includes(s.id));
+  return [
+    ...notDone.filter(s => !skips.includes(s.id)),
+    ...skips.map(id => notDone.find(s => s.id === id)).filter(Boolean),
+  ];
+}
+function totalStars() {
+  return Object.values(S.stars).reduce((n, s) => n + (s.morning?1:0) + (s.evening?1:0), 0);
+}
+
+// ── 동작들
+function setType(t) { type = t; render(); }
+function setMode(m) { mode = m; render(); }
+
+function completeCurrent() {
+  const q = getQueue();
+  if (!q.length) return;
+  const cur = q[0];
+  const steps = S.routines[type];
+  S.progress[type] = [...(S.progress[type]||[]), cur.id];
+  S.progress[skipKey()] = (S.progress[skipKey()]||[]).filter(id => id !== cur.id);
+
+  if (S.progress[type].length >= steps.length) {
+    if (!S.stars[todayStr()]) S.stars[todayStr()] = {};
+    S.stars[todayStr()][type] = true;
+    save(); render();
+    showCelebrate();
+    speak('와! 다 했어요! 정말 정말 멋져요!');
+  } else {
+    const p = PRAISES[Math.floor(Math.random()*PRAISES.length)];
+    save(); render();
+    showToast('💛 ' + p);
+    speak(p);
+  }
+}
+
+function skipCurrent() {
+  const q = getQueue();
+  if (q.length <= 1) return;
+  const cur = q[0];
+  S.progress[skipKey()] = [...(S.progress[skipKey()]||[]).filter(id => id !== cur.id), cur.id];
+  save(); render();
+}
+
+function openGate() {
+  gate = { a: 2 + Math.floor(Math.random()*7), b: 2 + Math.floor(Math.random()*7) };
+  mode = 'gate'; render();
+}
+function tryGate() {
+  const v = parseInt(document.getElementById('gate-in').value, 10);
+  if (v === gate.a + gate.b) { mode = 'parent'; render(); }
+  else { document.getElementById('gate-in').value = ''; }
+}
+
+function cycleEmoji(i) {
+  const s = S.routines[type][i];
+  const cur = EMOJIS.indexOf(s.emoji);
+  s.emoji = EMOJIS[(cur + 1) % EMOJIS.length];
+  save(); render();
+}
+function updateLabel(i, v) { S.routines[type][i].label = v; save(); }
+function moveStep(i, dir) {
+  const arr = S.routines[type];
+  const j = i + dir;
+  if (j < 0 || j >= arr.length) return;
+  [arr[i], arr[j]] = [arr[j], arr[i]];
+  save(); render();
+}
+function removeStep(i) { S.routines[type].splice(i, 1); save(); render(); }
+function pickNewEmoji(e) { newEmoji = e; render(); }
+function addStep() {
+  const input = document.getElementById('new-label');
+  const label = input.value.trim();
+  if (!label) return;
+  S.routines[type].push({ id: type[0] + Date.now(), emoji: newEmoji, label });
+  save(); render();
+}
+function resetToday() {
+  S.progress[type] = [];
+  S.progress[skipKey()] = [];
+  save(); render();
+}
+function setVoice(name) { S.settings.voiceName = name; save(); }
+function setRate(v) { S.settings.voiceRate = parseFloat(v); save(); }
+function toggleTts() { S.settings.ttsOn = !S.settings.ttsOn; save(); render(); }
+
+// ── 토스트 / 축하
+function showToast(text) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.innerHTML = '<div class="anim-pop">' + esc(text) + '</div>';
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 1400);
+}
+function showCelebrate() {
+  const o = document.createElement('div');
+  o.className = 'overlay';
+  o.innerHTML =
+    '<div class="box anim-pop">' +
+      '<div class="big-star anim-twinkle">⭐</div>' +
+      '<h2>다 했어요!</h2>' +
+      '<p>별 하나를 모았어요 🌟</p>' +
+      '<div class="fun">🎉 👏 🎈</div>' +
+      '<button>좋아요! 😊</button>' +
+    '</div>';
+  o.querySelector('button').onclick = () => o.remove();
+  document.body.appendChild(o);
+}
+
+// ── 렌더링
+function render() {
+  document.body.className = type;
+  const isM = type === 'morning';
+  const steps = S.routines[type];
+  const done = S.progress[type] || [];
+  const q = getQueue();
+  const cur = q[0] || null;
+  const allDone = steps.length > 0 && done.length >= steps.length;
+  const accent = isM ? '#FF9E2C' : '#F5D989';
+  const stone = isM ? '#FFD98A' : '#8B8FC7';
+
+  let html = '';
+
+  // 상단 바
+  html += '<div class="topbar"><div style="display:flex;gap:8px;">' +
+    '<button class="pill ' + (isM ? 'on-m' : '') + '" onclick="setType(\'morning\')">🌞 아침</button>' +
+    '<button class="pill ' + (!isM ? 'on-e' : '') + '" onclick="setType(\'evening\')">🌙 저녁</button>' +
+    '</div>' +
+    (mode === 'child'
+      ? '<button class="pill small" onclick="openGate()">⚙️ 부모</button>'
+      : '<button class="pill small" onclick="setMode(\'child\')">🧒 아이 화면</button>') +
+    '</div>';
+
+  // ═══ 아이 모드 ═══
+  if (mode === 'child') {
+    html += '<div class="anim-rise">';
+    html += '<h1>' + (isM ? '학교 갈 준비를 해요!' : '내일 갈 준비를 해요!') + '</h1>';
+
+    // 징검다리
+    html += '<div class="stones">';
+    steps.forEach(s => {
+      const isDone = done.includes(s.id);
+      const isCur = cur && cur.id === s.id;
+      html += '<div style="display:flex;align-items:center;">' +
+        '<div class="stone ' + (isCur ? 'anim-float' : '') + '" style="' +
+          'background:' + (isDone ? accent : stone) + ';' +
+          'opacity:' + ((isDone || isCur) ? 1 : 0.45) + ';' +
+          (isCur ? 'box-shadow:0 0 0 4px ' + (isM ? '#FFE3B8' : '#5A5F9E') + ';' : '') +
+        '">' + (isDone ? '✔️' : s.emoji) + '</div>' +
+        '<div class="stone-link" style="background:' + (isDone ? accent : stone) + ';"></div>' +
+        '</div>';
+    });
+    html += '<div class="goal">' + (isM ? '🏫' : '🌙') + '</div></div>';
+    html += '<p class="count">' + (allDone ? '모든 돌을 건넜어요!' : done.length + '개 했어요 · ' + (steps.length - done.length) + '개 남았어요') + '</p>';
+
+    if (!allDone && cur) {
+      html += '<div class="card center anim-pop">' +
+        '<p class="now-label">지금 할 일</p>' +
+        '<div class="now-emoji anim-float">' + cur.emoji + '</div>' +
+        '<div class="now-title">' + esc(cur.label) + '</div>' +
+        (S.settings.ttsOn ? '<button class="btn-listen" onclick="speak(\'' + esc(cur.label).replace(/'/g, "\\'") + '\')">🔊 읽어 주세요</button>' : '') +
+        '<button class="btn-done" onclick="completeCurrent()">다 했어요! ✅</button>' +
+        (q.length > 1 ? '<button class="btn-skip" onclick="skipCurrent()">이건 나중에 할래요</button>' : '') +
+        '</div>';
+    }
+
+    if (allDone) {
+      html += '<div class="card center anim-pop">' +
+        '<div style="font-size:88px;" class="anim-twinkle">⭐</div>' +
+        '<h2 style="font-size:30px;font-weight:400;margin-top:14px;">' + (isM ? '학교 갈 준비 끝!' : '내일 준비 끝!') + '</h2>' +
+        '<p style="font-size:19px;opacity:0.75;margin-top:8px;">오늘도 스스로 해냈어요.</p>' +
+        '<p style="font-size:16px;opacity:0.6;margin-top:14px;">지금까지 모은 별 ' + totalStars() + '개 🌟</p>' +
+        '</div>';
+    }
+    html += '</div>';
+  }
+
+  // ═══ 부모 잠금 ═══
+  if (mode === 'gate') {
+    html += '<div class="card center gate anim-rise">' +
+      '<p style="font-size:20px;">어른 확인이 필요해요</p>' +
+      '<p class="gate-q">' + gate.a + ' + ' + gate.b + ' = ?</p>' +
+      '<input id="gate-in" type="number" inputmode="numeric" />' +
+      '<div class="gate-btns">' +
+        '<button class="btn-accent" style="font-size:19px;padding:12px 24px;" onclick="tryGate()">확인</button>' +
+        '<button class="btn-gray" onclick="setMode(\'child\')">취소</button>' +
+      '</div></div>';
+  }
+
+  // ═══ 부모 모드 ═══
+  if (mode === 'parent') {
+    html += '<div class="anim-rise">';
+
+    // 별 기록
+    const days = ['일','월','화','수','목','금','토'];
+    html += '<div class="card"><h3>🌟 최근 7일 별 기록 <span style="font-size:15px;opacity:0.6;">(모두 ' + totalStars() + '개)</span></h3><div class="week">';
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(); d.setDate(d.getDate() - i);
+      const key = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+      const st = S.stars[key] || {};
+      html += '<div class="day ' + (key === todayStr() ? (isM ? 'today-m' : 'today-e') : '') + '">' +
+        '<div class="d-name">' + days[d.getDay()] + '</div>' +
+        '<div class="d-star">' + (st.morning ? '⭐' : '·') + '</div>' +
+        '<div class="d-star">' + (st.evening ? '⭐' : '·') + '</div>' +
+        '</div>';
+    }
+    html += '</div><p class="hint" style="margin-top:8px;margin-bottom:0;">윗줄: 아침 준비 · 아랫줄: 저녁 준비</p></div>';
+
+    // 루틴 편집
+    html += '<div class="card"><h3>✏️ ' + (isM ? '아침' : '저녁') + ' 루틴 편집</h3>' +
+      '<p class="hint">위의 🌞/🌙 버튼으로 편집할 루틴을 바꿀 수 있어요. 그림을 누르면 다른 그림으로 바뀌어요.</p>';
+    steps.forEach((s, i) => {
+      html += '<div class="row">' +
+        '<button class="emoji-btn" onclick="cycleEmoji(' + i + ')">' + s.emoji + '</button>' +
+        '<input value="' + esc(s.label) + '" onchange="updateLabel(' + i + ', this.value)" />' +
+        '<button class="mini" onclick="moveStep(' + i + ',-1)">▲</button>' +
+        '<button class="mini" onclick="moveStep(' + i + ',1)">▼</button>' +
+        '<button class="mini del" onclick="removeStep(' + i + ')">✕</button>' +
+        '</div>';
+    });
+    // 새 단계 추가
+    html += '<div style="margin-top:14px;border-radius:16px;padding:12px;background:rgba(128,128,128,0.08);">' +
+      '<p style="font-size:16px;margin-bottom:8px;">새 단계 추가</p><div class="emoji-grid">';
+    EMOJIS.forEach(e => {
+      html += '<button class="' + (newEmoji === e ? 'sel' : '') + '" onclick="pickNewEmoji(\'' + e + '\')">' + e + '</button>';
+    });
+    html += '</div><div class="addrow">' +
+      '<input id="new-label" placeholder="예: 약 먹기" />' +
+      '<button class="btn-accent" onclick="addStep()">추가</button>' +
+      '</div></div></div>';
+
+    // 음성 설정
+    html += '<div class="card"><h3>🔊 음성 설정</h3>';
+    if (!('speechSynthesis' in window) || koVoices.length === 0) {
+      html += '<p class="hint" style="margin-bottom:0;">이 기기에는 한국어 음성이 설치되어 있지 않아요. 크롬 브라우저에서 열거나, 기기 설정의 TTS(글자 읽어주기)에서 한국어 음성을 설치하면 사용할 수 있어요.</p>';
+    } else {
+      html += '<p class="hint">기기에 따라 목소리 품질이 달라요. 여러 개를 들어보고 가장 자연스러운 것을 골라 주세요.</p>' +
+        '<select onchange="setVoice(this.value)"><option value="">자동 선택 (추천 순서로 고름)</option>';
+      koVoices.forEach(v => {
+        html += '<option value="' + esc(v.name) + '"' + (S.settings.voiceName === v.name ? ' selected' : '') + '>' + esc(v.name) + '</option>';
+      });
+      html += '</select>' +
+        '<div class="slider-row"><span>느리게</span>' +
+        '<input type="range" min="0.7" max="1.2" step="0.05" value="' + S.settings.voiceRate + '" onchange="setRate(this.value)" />' +
+        '<span>빠르게</span></div>' +
+        '<div class="btn-pair">' +
+        '<button class="btn-accent" onclick="speak(\'학교 갈 준비를 해요! 참 잘했어요!\')">▶️ 미리 듣기</button>' +
+        '<button class="' + (S.settings.ttsOn ? 'btn-gray' : 'btn-red') + '" onclick="toggleTts()">' + (S.settings.ttsOn ? '음성 끄기' : '음성 꺼짐 (켜기)') + '</button>' +
+        '</div>';
+    }
+    html += '</div>';
+
+    // 오늘 다시 하기
+    html += '<div class="card"><h3>🔄 오늘 다시 하기</h3>' +
+      '<p class="hint">지금 보고 있는 ' + (isM ? '아침' : '저녁') + ' 루틴의 오늘 체크를 모두 지웁니다. (별 기록은 그대로예요)</p>' +
+      '<button class="btn-red" onclick="resetToday()">' + (isM ? '아침' : '저녁') + ' 루틴 처음부터</button>' +
+      '</div>';
+
+    html += '</div>';
+  }
+
+  document.getElementById('app').innerHTML = html;
+}
+
+// ── 시작
+load();
+if (S.progress.date !== todayStr()) {
+  S.progress = { date: todayStr(), morning: [], evening: [], skipMorning: [], skipEvening: [] };
+}
+render();
+</script>
+</body>
+</html>
